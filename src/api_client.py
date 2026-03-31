@@ -1,5 +1,4 @@
 import requests
-import json
 from src.config import API_IBID_ENDPOINT_REQ, API_IBID_ENDPOINT_AUTH, API_IBID_USER, API_IBID_PASS, API_IBID_ENDPOINT_WBS
 from src.logger import setup_logger
 
@@ -52,55 +51,6 @@ class IbidClient:
 
         except Exception as e:
             logger.error(f"Falha de conexao: {e}")
-            return False
-
-    def enviar(self, payload: dict) -> bool:
-        """
-        Envia uma requisição. Se der 401, renova o token e tenta de novo.
-        """
-        self.ultimo_erro = ""
-        if not self.token:
-            if not self._autenticar():
-                return False
-
-        try:
-            response = requests.post(
-                self.url_req,
-                json=payload,
-                headers=self.headers,
-                timeout=30
-            )
-
-            if response.status_code == 401:
-                logger.info("[API 401] Token expirado. Tentando renovar...")
-                
-                if self._autenticar():
-                    logger.info("[API RETRY] Reenviando requisicao com novo token...")
-                    response = requests.post(
-                        self.url_req,
-                        json=payload,
-                        headers=self.headers,
-                        timeout=30
-                    )
-                else:
-                    return False
-
-            if response.status_code in [200, 201]:
-                resp_json = response.json()
-                if resp_json.get("status") == 1:
-                    logger.info(f"[API OK] Enviado Req: {payload['codigoRequisicao']}-{payload['codigoItemRequisicao']} Status: {resp_json.get('status')} Mensagem: {resp_json.get('mensagem')} ID: {resp_json.get('id')}")
-                    return True
-                else:
-                    mensagem_erro = resp_json.get('mensagem', 'Erro desconhecido retornado pela API')
-                    logger.info(f"[API RECUSOU] Req: {payload['codigoRequisicao']}-{payload['codigoItemRequisicao']} Status: {resp_json.get('status')} Erro: {resp_json.get('mensagem')} ID: {resp_json.get('id')}")
-                    self.ultimo_erro = str(mensagem_erro)
-                    return False
-            else:
-                logger.info(f"[API FAIL] Erro HTTP {response.status_code}: {response.text}")
-                return False
-                
-        except Exception as e:
-            logger.error(f"Erro critico no envio: {e}")
             return False
 
     def enviar_lote_wbs(self, itens: list) -> bool:

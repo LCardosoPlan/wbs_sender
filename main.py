@@ -1,19 +1,17 @@
 import sys
 import pandas as pd
-from api_client import IbidClient
+from src.api_client import IbidClient
 from src.logger import setup_logger
 
 logger = setup_logger("wbs_sender")
 
-# ── Configurações ────────────────────────────────────────────────────
+
 ARQUIVO_EXCEL = "wbs.xlsx"   # caminho para a planilha (relativo ou absoluto)
 
-# Nomes das colunas na planilha (ajuste se necessário)
 COL_WBS    = "WBS"
 COL_STATUS = "Status"
 COL_TIPO   = "Tipo"
-# ────────────────────────────────────────────────────────────────────
-
+COL_DESC   = "Descricao"
 
 def carregar_planilha(caminho: str) -> list[dict]:
     """
@@ -24,7 +22,7 @@ def carregar_planilha(caminho: str) -> list[dict]:
     df = pd.read_excel(caminho, dtype=str)   # lê tudo como string primeiro
 
     # Valida colunas obrigatórias
-    colunas_necessarias = {COL_WBS, COL_STATUS, COL_TIPO}
+    colunas_necessarias = {COL_WBS, COL_STATUS, COL_TIPO, COL_DESC}
     faltando = colunas_necessarias - set(df.columns)
     if faltando:
         logger.error(f"Colunas faltando na planilha: {faltando}")
@@ -35,16 +33,17 @@ def carregar_planilha(caminho: str) -> list[dict]:
         wbs    = str(row[COL_WBS]).strip()
         status = str(row[COL_STATUS]).strip().upper()
         tipo   = str(row[COL_TIPO]).strip()
+        descricao = str(row[COL_DESC]).strip()
 
         if not wbs or wbs == "NAN":
             logger.warning(f"Linha {idx + 2}: WBS vazio, ignorando.")
             continue
 
-        ativo = status == "VIGENTE"
+        ativo = (status == "VIGENTE")
 
         itens.append({
             "codigoERP": wbs,
-            "descricao": "",
+            "descricao": descricao,
             "ativo": ativo,
             "tipoObjetoCustoERP": tipo
         })
@@ -55,14 +54,14 @@ def carregar_planilha(caminho: str) -> list[dict]:
 
 def main():
     itens = carregar_planilha(ARQUIVO_EXCEL)
-
+    logger.debug(f"Payload final: {itens}")
     if not itens:
         logger.warning("Nenhum item encontrado. Encerrando.")
         return
 
     client = IbidClient()
     sucesso = client.enviar_lote_wbs(itens)
-
+    # sucesso = True
     if sucesso:
         logger.info("✓ Envio concluído com sucesso!")
     else:

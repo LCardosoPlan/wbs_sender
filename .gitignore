@@ -1,2 +1,5 @@
-
+venv/
 src/Config.py
+/bs.xlsx
+/wbs.xlsx
+logs/
