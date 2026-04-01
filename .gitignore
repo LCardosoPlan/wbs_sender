@@ -3,3 +3,7 @@ src/Config.py
 /bs.xlsx
 /wbs.xlsx
 logs/
+bs.CSV
+src/__pycache__/api_client.cpython-311.pyc
+src/__pycache__/config.cpython-311.pyc
+src/__pycache__/logger.cpython-311.pyc

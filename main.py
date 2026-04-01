@@ -32,7 +32,8 @@ def carregar_planilha(caminho: str) -> list[dict]:
     for idx, row in df.iterrows():
         wbs    = str(row[COL_WBS]).strip()
         status = str(row[COL_STATUS]).strip().upper()
-        tipo   = str(row[COL_TIPO]).strip()
+        #tipo   = str(row[COL_TIPO]).strip()
+        tipo = "K"
         descricao = str(row[COL_DESC]).strip()
 
         if not wbs or wbs == "NAN":
